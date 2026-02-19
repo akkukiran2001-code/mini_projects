@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+	<div class="row justify-content-center">
+		<div class="col-md-8">
+			<div class="card">
+				<div class="card-header"><h5 class="mb-0">Edit Vaccine</h5></div>
+				<div class="card-body">
+					<form action="{{ url_for('edit_vaccine', vaccine_id=vaccine.vaccine_id) }}" method="POST" enctype="multipart/form-data">
+						<div class="mb-3">
+							<label for="name" class="form-label">Name</label>
+							<input type="text" id="name" name="name" class="form-control" value="{{ vaccine.name }}" required />
+						</div>
+						<div class="mb-3">
+							<label for="description" class="form-label">Description</label>
+							<textarea id="description" name="description" class="form-control" rows="3">{{ vaccine.description }}</textarea>
+						</div>
+						<div class="mb-3">
+							<label for="image" class="form-label">Image (optional)</label>
+							<input type="file" id="image" name="image" class="form-control" accept="image/*" />
+							{% if vaccine.image %}
+								<div class="mt-2">
+									Current: <img src="{{ url_for('static', filename=vaccine.image) }}" alt="{{ vaccine.name }}" style="max-height:80px;" />
+								</div>
+							{% endif %}
+						</div>
+						<div class="d-flex gap-2">
+							<button type="submit" class="btn btn-primary">Save</button>
+							<a href="{{ url_for('manage_vaccines') }}" class="btn btn-secondary">Cancel</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+
+

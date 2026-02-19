@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+	<div class="d-flex justify-content-between align-items-center mb-4">
+		<h2>Manage Slots</h2>
+		<a href="{{ url_for('admin_home') }}" class="btn btn-secondary">← Back to Admin Home</a>
+	</div>
+
+	<div class="card mb-4">
+		<div class="card-header"><h5 class="mb-0">Add New Slot</h5></div>
+		<div class="card-body">
+			<form method="POST" action="{{ url_for('add_slot') }}">
+				<div class="row g-3">
+					<div class="col-md-3">
+						<label class="form-label" for="hospital_id">Hospital</label>
+						<select id="hospital_id" name="hospital_id" class="form-select" required>
+							<option value="" selected disabled>Select Hospital</option>
+							{% for h in hospitals %}
+								<option value="{{ h.hospital_id }}">{{ h.name }}</option>
+							{% endfor %}
+						</select>
+					</div>
+					<div class="col-md-3">
+						<label class="form-label" for="vaccine_id">Vaccine</label>
+						<select id="vaccine_id" name="vaccine_id" class="form-select" required>
+							<option value="" selected disabled>Select Vaccine</option>
+							{% for v in vaccines %}
+								<option value="{{ v.vaccine_id }}">{{ v.name }}</option>
+							{% endfor %}
+						</select>
+					</div>
+					<div class="col-md-2">
+						<label class="form-label" for="date">Date</label>
+						<input type="date" id="date" name="date" class="form-control" required>
+					</div>
+					<div class="col-md-2">
+						<label class="form-label" for="time">Time</label>
+						<input type="time" id="time" name="time" class="form-control" required>
+					</div>
+					<div class="col-md-2">
+						<label class="form-label" for="available_slots">Available</label>
+						<input type="number" id="available_slots" name="available_slots" min="0" class="form-control" required>
+					</div>
+				</div>
+				<div class="mt-3">
+					<button type="submit" class="btn btn-primary">Add Slot</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<div class="card">
+		<div class="card-header"><h5 class="mb-0">All Slots</h5></div>
+		<div class="card-body">
+			{% if slots %}
+			<div class="table-responsive">
+				<table class="table table-striped table-hover align-middle">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>Hospital</th>
+							<th>Vaccine</th>
+							<th>Date</th>
+							<th>Time</th>
+							<th>Available Slots</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for s in slots %}
+						<tr>
+							<td>{{ s.slot_id }}</td>
+							<td>{{ s.hospital_name }}</td>
+							<td><a href="{{ url_for('vaccine_detail', vaccine_id=s.vaccine_id) }}">{{ s.vaccine_name }}</a></td>
+							<td>{{ s.date }}</td>
+							<td>{{ s.time }}</td>
+							<td>{{ s.available_slots }}</td>
+							<td>
+								<a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit_slot', slot_id=s.slot_id) }}">Edit</a>
+								<a class="btn btn-sm btn-outline-danger" href="{{ url_for('delete_slot', slot_id=s.slot_id) }}" onclick="return confirm('Delete this slot?')">Delete</a>
+							</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+			{% else %}
+				<div class="alert alert-info">No slots found. Add one above.</div>
+			{% endif %}
+		</div>
+	</div>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+
+

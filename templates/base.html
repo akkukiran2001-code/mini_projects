@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>VacciBook – Smart Vaccination Booking System</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+	<header class="app-header">
+		<div class="container header-inner">
+			<div class="brand">
+				<div class="logo">💉</div>
+				<div>
+					<div class="brand-title">VacciBook – Smart Vaccination Booking System</div>
+					<div class="brand-sub">Kerala Health</div>
+				</div>
+			</div>
+			<nav class="nav">
+				{% if session.get('admin') %}
+					<a class="nav-link" href="{{ url_for('admin_home') }}">Admin Home</a>
+					<a class="nav-btn" href="{{ url_for('admin_logout') }}">Logout</a>
+				{% elif session.get('user_id') %}
+					{% if session.get('role') == 'admin' %}
+						<a class="nav-link" href="{{ url_for('admin_home') }}">Admin Home</a>
+					{% else %}
+						<a class="nav-link" href="{{ url_for('user_home') }}">User Home</a>
+						<a class="nav-link" href="{{ url_for('view_bookings') }}">My Bookings</a>
+					{% endif %}
+					<a class="nav-btn" href="{{ url_for('logout') }}">Logout</a>
+				{% else %}
+					<a class="nav-link" href="{{ url_for('admin_login') }}">Admin Login</a>
+					<a class="nav-link" href="{{ url_for('login') }}">Login</a>
+					<a class="nav-btn" href="{{ url_for('register') }}">Register</a>
+				{% endif %}
+			</nav>
+		</div>
+	</header>
+
+	<main class="container">
+		{% with messages = get_flashed_messages(with_categories=true) %}
+		{% if messages %}
+			<ul class="flashes">
+				{% for category, message in messages %}
+					<li class="flash {{ category }}">{{ message }}</li>
+				{% endfor %}
+			</ul>
+		{% endif %}
+		{% endwith %}
+
+		{% block content %}{% endblock %}
+	</main>
+
+	<footer class="app-footer">
+		<div class="container">
+			<small>&copy; 2025 Kerala Health</small>
+		</div>
+	</footer>
+</body>
+</html>
+

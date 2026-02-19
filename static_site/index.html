@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>VacciBook – Smart Vaccination Booking System</title>
+	<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+	<header>
+		<h1>VacciBook – Smart Vaccination Booking System</h1>
+		<nav>
+			<a href="#user">User View</a>
+			<a href="#admin">Admin View</a>
+		</nav>
+	</header>
+	<main>
+		<section id="user" class="card">
+			<h2>User View: Available Slots</h2>
+			<p>This is a static preview page. Buttons are non-functional.</p>
+			<table>
+				<thead>
+					<tr>
+						<th>Hospital</th>
+						<th>Location</th>
+						<th>Vaccine</th>
+						<th>Date</th>
+						<th>Time</th>
+						<th>Available</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr><td>Lakeshore Hospital</td><td>Kochi</td><td>COVID-19</td><td>2025-11-03</td><td>10:00</td><td>9</td><td><a class="btn" href="#">Book</a></td></tr>
+					<tr><td>Lakeshore Hospital</td><td>Kochi</td><td>Hepatitis B</td><td>2025-11-05</td><td>11:30</td><td>8</td><td><a class="btn" href="#">Book</a></td></tr>
+					<tr><td>KIMS Hospital</td><td>Thiruvananthapuram</td><td>Typhoid</td><td>2025-11-07</td><td>09:30</td><td>12</td><td><a class="btn" href="#">Book</a></td></tr>
+					<tr><td>KIMS Hospital</td><td>Thiruvananthapuram</td><td>Rabies</td><td>2025-11-10</td><td>14:00</td><td>6</td><td><a class="btn" href="#">Book</a></td></tr>
+					<tr><td>Baby Memorial Hospital</td><td>Kozhikode</td><td>Polio</td><td>2025-11-12</td><td>10:15</td><td>15</td><td><a class="btn" href="#">Book</a></td></tr>
+					<tr><td>Amala Institute</td><td>Thrissur</td><td>COVID-19</td><td>2025-11-15</td><td>16:00</td><td>10</td><td><a class="btn" href="#">Book</a></td></tr>
+					<tr><td>General Hospital</td><td>Alappuzha</td><td>Typhoid</td><td>2025-11-18</td><td>13:00</td><td>5</td><td><a class="btn" href="#">Book</a></td></tr>
+					<tr><td>General Hospital</td><td>Alappuzha</td><td>Hepatitis B</td><td>2025-11-20</td><td>09:00</td><td>7</td><td><a class="btn" href="#">Book</a></td></tr>
+				</tbody>
+			</table>
+		</section>
+
+		<section class="card">
+			<h2>User View: My Bookings (Sample)</h2>
+			<table>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Hospital</th>
+						<th>Location</th>
+						<th>Vaccine</th>
+						<th>Date</th>
+						<th>Time</th>
+						<th>Status</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr><td>1</td><td>Lakeshore Hospital</td><td>Kochi</td><td>COVID-19</td><td>2025-11-03</td><td>10:00</td><td>booked</td></tr>
+					<tr><td>2</td><td>Baby Memorial Hospital</td><td>Kozhikode</td><td>Polio</td><td>2025-11-12</td><td>10:15</td><td>booked</td></tr>
+					<tr><td>3</td><td>KIMS Hospital</td><td>Thiruvananthapuram</td><td>Typhoid</td><td>2025-11-07</td><td>09:30</td><td>booked</td></tr>
+					<tr><td>4</td><td>Amala Institute</td><td>Thrissur</td><td>COVID-19</td><td>2025-11-15</td><td>16:00</td><td>booked</td></tr>
+					<tr><td>5</td><td>General Hospital</td><td>Alappuzha</td><td>Typhoid</td><td>2025-11-18</td><td>13:00</td><td>booked</td></tr>
+				</tbody>
+			</table>
+		</section>
+
+		<section id="admin" class="card">
+			<h2>Admin View: Manage Data (Sample)</h2>
+			<div class="grid-3">
+				<div>
+					<h3>Hospitals</h3>
+					<ul>
+						<li>Lakeshore Hospital — Kochi</li>
+						<li>KIMS Hospital — Thiruvananthapuram</li>
+						<li>Baby Memorial Hospital — Kozhikode</li>
+						<li>Amala Institute — Thrissur</li>
+						<li>General Hospital — Alappuzha</li>
+					</ul>
+				</div>
+				<div>
+					<h3>Vaccines</h3>
+					<ul>
+						<li>Polio</li>
+						<li>Rabies</li>
+						<li>COVID-19</li>
+						<li>Hepatitis B</li>
+						<li>Typhoid</li>
+					</ul>
+				</div>
+				<div>
+					<h3>Upcoming Slots (Nov 2025)</h3>
+					<ul>
+						<li>Kochi — COVID-19 — 2025-11-03 10:00 — 9 left</li>
+						<li>Kochi — Hepatitis B — 2025-11-05 11:30 — 8 left</li>
+						<li>Thiruvananthapuram — Typhoid — 2025-11-07 09:30 — 12 left</li>
+						<li>Thiruvananthapuram — Rabies — 2025-11-10 14:00 — 6 left</li>
+						<li>Kozhikode — Polio — 2025-11-12 10:15 — 15 left</li>
+						<li>Thrissur — COVID-19 — 2025-11-15 16:00 — 10 left</li>
+						<li>Alappuzha — Typhoid — 2025-11-18 13:00 — 5 left</li>
+						<li>Alappuzha — Hepatitis B — 2025-11-20 09:00 — 7 left</li>
+					</ul>
+				</div>
+			</div>
+		</section>
+	</main>
+	<footer>
+		<small>&copy; 2025 Kerala Health</small>
+	</footer>
+</body>
+</html>
+
+
+
+
+

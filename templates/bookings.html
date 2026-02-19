@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>My Bookings</h2>
+<section class="card">
+	<table>
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>Hospital</th>
+				<th>Location</th>
+				<th>Vaccine</th>
+				<th>Date</th>
+				<th>Time</th>
+				<th>Status</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for b in bookings %}
+			{% set booking_date = b.date|string %}
+			{% set is_past_booking = booking_date < today %}
+			<tr>
+				<td>{{ b.booking_id }}</td>
+				<td>{{ b.hospital }}</td>
+				<td>{{ b.location }}</td>
+				<td>{{ b.vaccine }}</td>
+				<td>{{ b.date }}</td>
+				<td>{{ b.time }}</td>
+				<td>{{ b.status }}</td>
+				<td>
+					{% if b.status|lower == 'booked' %}
+						{% if is_past_booking %}
+							<button class="btn" type="button" disabled title="Past bookings cannot be cancelled.">Cancel</button>
+							<span style="color: #999; font-size: 0.9em; margin-left: 8px;">Past bookings cannot be cancelled.</span>
+						{% else %}
+							<form method="post" action="{{ url_for('cancel_booking', booking_id=b.booking_id) }}" style="display:inline">
+								<button class="btn" type="submit">Cancel</button>
+							</form>
+						{% endif %}
+					{% endif %}
+				</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</section>
+{% endblock %}
+
+
+
+
+
+
+
+

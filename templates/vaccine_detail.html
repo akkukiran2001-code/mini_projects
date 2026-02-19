@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header"><h4 class="mb-0">Vaccine Details</h4></div>
+        <div class="card-body text-center">
+          {% if vaccine.image %}
+            <img src="{{ url_for('static', filename=vaccine.image) }}" alt="{{ vaccine.name }}" class="img-fluid mb-3" style="max-height:180px;">
+          {% else %}
+            <div class="mb-3 text-muted">No image</div>
+          {% endif %}
+          <h5 class="card-title">{{ vaccine.name }}</h5>
+          <p class="card-text">{{ vaccine.description or 'No description available.' }}</p>
+          <a href="{{ request.referrer or url_for('user_home') }}" class="btn btn-secondary mt-2">Back</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

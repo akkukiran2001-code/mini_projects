@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+	.report-container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+	.filter-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+	.filter-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end; }
+	.filter-group { display: flex; flex-direction: column; gap: 8px; }
+	.filter-group label { font-size: 13px; color: var(--muted); font-weight: 600; }
+	.filter-group select, .filter-group input { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+	.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+	.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+	.stat-value { font-size: 32px; font-weight: 700; color: var(--bg); margin: 8px 0; }
+	.stat-label { font-size: 14px; color: var(--muted); }
+	.report-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+	.report-section h3 { margin: 0 0 16px 0; color: var(--text); font-size: 20px; }
+	.report-table { width: 100%; border-collapse: collapse; }
+	.report-table th, .report-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+	.report-table th { background: #f8fafb; font-weight: 600; color: var(--text); }
+	.report-table tr:hover { background: #f8fafb; }
+	.date-label { font-size: 18px; font-weight: 600; color: var(--bg); margin-bottom: 16px; padding: 12px; background: #eff6ff; border-radius: 8px; }
+	.no-data { text-align: center; padding: 40px; color: var(--muted); }
+</style>
+
+<div class="report-container">
+	<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+		<h2 style="margin: 0;">Admin Reports</h2>
+		<a class="btn" href="{{ url_for('admin_home') }}">← Back to Admin Home</a>
+	</div>
+
+	<!-- Filter Form -->
+	<div class="filter-card">
+		<h3 style="margin: 0 0 16px 0;">Filter Reports</h3>
+		<form method="GET" action="{{ url_for('admin_reports') }}" class="filter-form">
+			<div class="filter-group">
+				<label for="period">Report Period</label>
+				<select name="period" id="period" onchange="updateFilterFields()">
+					<option value="day" {% if period == 'day' %}selected{% endif %}>Day</option>
+					<option value="week" {% if period == 'week' %}selected{% endif %}>Week</option>
+					<option value="month" {% if period == 'month' %}selected{% endif %}>Month</option>
+					<option value="year" {% if period == 'year' %}selected{% endif %}>Year</option>
+				</select>
+			</div>
+
+			<div class="filter-group" id="date-filter" style="display: {% if period == 'day' or period == 'week' %}block{% else %}none{% endif %};">
+				<label for="filter_date">Select Date</label>
+				<input type="date" name="filter_date" id="filter_date" value="{{ filter_date }}">
+			</div>
+
+			<div class="filter-group" id="month-filter" style="display: {% if period == 'month' %}block{% else %}none{% endif %};">
+				<label for="filter_month">Select Month</label>
+				<select name="filter_month" id="filter_month">
+					<option value="">Current Month</option>
+					{% for month_num, month_name in months %}
+					<option value="{{ month_num }}" {% if filter_month == month_num|string %}selected{% endif %}>{{ month_name }}</option>
+					{% endfor %}
+				</select>
+			</div>
+
+			<div class="filter-group" id="year-filter" style="display: {% if period == 'month' or period == 'year' %}block{% else %}none{% endif %};">
+				<label for="filter_year">Select Year</label>
+				<select name="filter_year" id="filter_year">
+					<option value="">Current Year</option>
+					{% for year in years %}
+					<option value="{{ year }}" {% if filter_year == year|string %}selected{% endif %}>{{ year }}</option>
+					{% endfor %}
+				</select>
+			</div>
+
+			<div class="filter-group">
+				<button type="submit" class="btn" style="margin-top: 0;">Generate Report</button>
+			</div>
+		</form>
+	</div>
+
+	<!-- Date Label -->
+	{% if date_label %}
+	<div class="date-label">{{ date_label }}</div>
+	{% endif %}
+
+	<!-- Overall Statistics -->
+	<div class="stats-grid">
+		<div class="stat-card">
+			<div class="stat-label">Total Bookings</div>
+			<div class="stat-value">{{ stats.total_bookings or 0 }}</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-label">Active Bookings</div>
+			<div class="stat-value">{{ stats.booked_count or 0 }}</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-label">Cancelled</div>
+			<div class="stat-value">{{ stats.cancelled_count or 0 }}</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-label">Unique Users</div>
+			<div class="stat-value">{{ stats.unique_users or 0 }}</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-label">Hospitals</div>
+			<div class="stat-value">{{ stats.hospitals_count or 0 }}</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-label">Vaccines</div>
+			<div class="stat-value">{{ stats.vaccines_count or 0 }}</div>
+		</div>
+	</div>
+
+	<!-- Bookings by Status -->
+	{% if bookings_by_status %}
+	<div class="report-section">
+		<h3>Bookings by Status</h3>
+		<table class="report-table">
+			<thead>
+				<tr>
+					<th>Status</th>
+					<th>Count</th>
+					<th>Percentage</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for item in bookings_by_status %}
+				<tr>
+					<td><strong>{{ item.status|title }}</strong></td>
+					<td>{{ item.count }}</td>
+					<td>{% if stats.total_bookings %}{{ "%.1f"|format((item.count / stats.total_bookings * 100)) }}%{% else %}0%{% endif %}</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+	{% endif %}
+
+	<!-- Bookings by Hospital -->
+	{% if bookings_by_hospital %}
+	<div class="report-section">
+		<h3>Bookings by Hospital</h3>
+		<table class="report-table">
+			<thead>
+				<tr>
+					<th>Hospital</th>
+					<th>Location</th>
+					<th>Total Bookings</th>
+					<th>Active</th>
+					<th>Cancelled</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for item in bookings_by_hospital %}
+				<tr>
+					<td><strong>{{ item.hospital_name }}</strong></td>
+					<td>{{ item.location }}</td>
+					<td>{{ item.total_bookings }}</td>
+					<td>{{ item.booked }}</td>
+					<td>{{ item.cancelled }}</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+	{% endif %}
+
+	<!-- Bookings by Vaccine -->
+	{% if bookings_by_vaccine %}
+	<div class="report-section">
+		<h3>Bookings by Vaccine</h3>
+		<table class="report-table">
+			<thead>
+				<tr>
+					<th>Vaccine</th>
+					<th>Total Bookings</th>
+					<th>Active</th>
+					<th>Cancelled</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for item in bookings_by_vaccine %}
+				<tr>
+					<td><strong>{{ item.vaccine_name }}</strong></td>
+					<td>{{ item.total_bookings }}</td>
+					<td>{{ item.booked }}</td>
+					<td>{{ item.cancelled }}</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+	{% endif %}
+
+	<!-- Daily Breakdown (for week/month/year) -->
+	{% if daily_breakdown %}
+	<div class="report-section">
+		<h3>Daily Breakdown</h3>
+		<table class="report-table">
+			<thead>
+				<tr>
+					<th>Date</th>
+					<th>Total Bookings</th>
+					<th>Active Bookings</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for item in daily_breakdown %}
+				<tr>
+					<td><strong>{{ item.date }}</strong></td>
+					<td>{{ item.total_bookings }}</td>
+					<td>{{ item.booked }}</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+	{% endif %}
+
+	<!-- No Data Message -->
+	{% if not stats.total_bookings and not bookings_by_hospital and not bookings_by_vaccine %}
+	<div class="report-section">
+		<div class="no-data">
+			<p>No booking data found for the selected period.</p>
+		</div>
+	</div>
+	{% endif %}
+</div>
+
+<script>
+	function updateFilterFields() {
+		const period = document.getElementById('period').value;
+		const dateFilter = document.getElementById('date-filter');
+		const monthFilter = document.getElementById('month-filter');
+		const yearFilter = document.getElementById('year-filter');
+
+		// Hide all filters first
+		dateFilter.style.display = 'none';
+		monthFilter.style.display = 'none';
+		yearFilter.style.display = 'none';
+
+		// Show relevant filters based on period
+		if (period === 'day' || period === 'week') {
+			dateFilter.style.display = 'block';
+		} else if (period === 'month') {
+			monthFilter.style.display = 'block';
+			yearFilter.style.display = 'block';
+		} else if (period === 'year') {
+			yearFilter.style.display = 'block';
+		}
+	}
+
+	// Initialize on page load
+	updateFilterFields();
+</script>
+{% endblock %}
+
